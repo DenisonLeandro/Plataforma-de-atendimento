@@ -1,4 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
+import { shouldPromoteOnHistorySync } from '../_shared/conversation-reopen.ts';
 import {
   normalizePhoneNumber,
   resolvePhoneJid,
@@ -1036,7 +1037,15 @@ async function runSync(supabase: any, instanceId: string, cursor: SyncCursor = {
           // Only promote when the conversation is currently closed and the
           // last activity is recent — never downgrade an open conversation.
           if (isRecent && (currentStatus === 'closed' || !currentStatus)) {
-            updates.status = 'active';
+            // Nunca desfaz um encerramento feito por alguém no app.
+            const { count: closeCount } = await supabase
+              .from('activity_logs')
+              .select('id', { count: 'exact', head: true })
+              .eq('target_id', conversationId)
+              .eq('action', 'conversation.close');
+            if (shouldPromoteOnHistorySync({ status: currentStatus, isRecent, wasClosedByAction: (closeCount || 0) > 0 })) {
+              updates.status = 'active';
+            }
           }
           await supabase
             .from('whatsapp_conversations')

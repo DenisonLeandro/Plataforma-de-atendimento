@@ -1,6 +1,7 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.85.0';
 import { fetchWithTimeout } from '../_shared/fetch-with-timeout.ts';
 import { findMessageSecret } from '../_shared/message-secret.ts';
+import { shouldReopenAfterAgentSend } from '../_shared/conversation-reopen.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -416,15 +417,15 @@ Deno.serve(async (req) => {
       })
       .eq('id', body.conversationId);
 
-    // Auto-reabre conversa encerrada quando o agente envia uma mensagem.
-    // Não reatribui: quem está enviando já é o responsável de fato.
+    // Reabre só quando o agente escreve numa conversa que já estava encerrada.
+    // Se ela foi encerrada durante o envio (mensagem final + Encerrar), fica encerrada.
     {
       const { data: convStatus } = await supabase
         .from('whatsapp_conversations')
         .select('status')
         .eq('id', body.conversationId)
         .maybeSingle();
-      if (convStatus?.status === 'closed') {
+      if (shouldReopenAfterAgentSend((conversation as any)?.status, convStatus?.status)) {
         const { error: reopenError } = await supabase
           .from('whatsapp_conversations')
           .update({ status: 'active', updated_at: new Date().toISOString() })

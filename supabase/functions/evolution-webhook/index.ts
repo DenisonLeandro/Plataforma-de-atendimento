@@ -1,4 +1,5 @@
 import { extractHistoryMessages } from "../_shared/evolution-store.ts";
+import { shouldReopenOnInbound } from '../_shared/conversation-reopen.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import {
   normalizePhoneNumber,
@@ -678,39 +679,7 @@ async function findOrCreateConversation(
     }
 
     if (existingConversation) {
-      // Auto-reopen closed conversation on inbound message, if company setting allows
-      if (
-        !isFromMe &&
-        existingConversation.status === 'closed'
-      ) {
-        try {
-          const { data: inst } = await supabase
-            .from('whatsapp_instances')
-            .select('company_id')
-            .eq('id', instanceId)
-            .maybeSingle();
-
-          if (inst?.company_id) {
-            const { data: cfg } = await supabase
-              .from('project_config')
-              .select('value')
-              .eq('key', 'auto_reopen_on_inbound')
-              .eq('company_id', inst.company_id)
-              .maybeSingle();
-
-            const shouldReopen = (cfg?.value ?? 'true') === 'true';
-            if (shouldReopen) {
-              await supabase
-                .from('whatsapp_conversations')
-                .update({ status: 'active', updated_at: new Date().toISOString() })
-                .eq('id', existingConversation.id);
-              console.log('[evolution-webhook] Reopened conversation on inbound:', existingConversation.id);
-            }
-          }
-        } catch (e) {
-          console.error('[evolution-webhook] auto-reopen check failed:', e);
-        }
-      }
+      // A reabertura automática é decidida depois, só quando a mensagem é gravada como nova.
       return existingConversation.id;
     }
 
@@ -1195,6 +1164,7 @@ async function processMessageUpsert(payload: EvolutionWebhookPayload, supabase: 
     }
     const messageSecret = findMessageSecret(message);
     let insertedMessage: any = null;
+    let savedAsNew = false;
     const { data: inserted, error: messageError } = await supabase
       .from('whatsapp_messages')
       .insert({
@@ -1232,6 +1202,7 @@ async function processMessageUpsert(payload: EvolutionWebhookPayload, supabase: 
       }
     } else {
       insertedMessage = inserted;
+      savedAsNew = true;
     }
 
     console.log('[evolution-webhook] Message saved successfully');
@@ -1253,7 +1224,7 @@ async function processMessageUpsert(payload: EvolutionWebhookPayload, supabase: 
 
     const { data: currentConversationForUpdate } = await supabase
       .from('whatsapp_conversations')
-      .select('metadata, unread_count')
+      .select('metadata, unread_count, status, company_id')
       .eq('id', conversationId)
       .maybeSingle();
 
@@ -1286,6 +1257,35 @@ async function processMessageUpsert(payload: EvolutionWebhookPayload, supabase: 
       updateData.unread_count = ((currentConversationForUpdate as any)?.unread_count || 0) + 1;
     } else {
       updateData.unread_count = 0;
+    }
+
+    // Conversa encerrada só reabre com mensagem nova do cliente, gravada agora
+    // nesta conversa e enviada depois do encerramento.
+    const convNow = currentConversationForUpdate as any;
+    if (!key.fromMe && savedAsNew && convNow?.status === 'closed' && convNow?.company_id) {
+      try {
+        const [{ data: cfg }, { data: lastClose }] = await Promise.all([
+          supabase.from('project_config').select('value')
+            .eq('key', 'auto_reopen_on_inbound').eq('company_id', convNow.company_id).maybeSingle(),
+          supabase.from('activity_logs').select('created_at')
+            .eq('target_id', conversationId).eq('action', 'conversation.close')
+            .order('created_at', { ascending: false }).limit(1).maybeSingle(),
+        ]);
+        if (shouldReopenOnInbound({
+          status: convNow.status,
+          fromMe: !!key.fromMe,
+          savedAsNew,
+          messageType,
+          messageAt: timestamp,
+          closedAt: lastClose?.created_at ?? null,
+          autoReopenSetting: cfg?.value ?? null,
+        })) {
+          updateData.status = 'active';
+          console.log('[evolution-webhook] Reopened conversation on new inbound message:', conversationId);
+        }
+      } catch (e) {
+        console.error('[evolution-webhook] auto-reopen check failed:', e);
+      }
     }
 
     const { error: updateError } = await supabase
