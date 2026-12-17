@@ -83,16 +83,6 @@ export const useWhatsAppActions = () => {
       conversationId: string; 
       generateSummary: boolean;
     }) => {
-      if (generateSummary) {
-        try {
-          await supabase.functions.invoke('generate-conversation-summary', {
-            body: { conversationId }
-          });
-        } catch (e) {
-          console.error('Erro ao gerar resumo:', e);
-        }
-      }
-
       // Zera as não lidas junto: encerrar é uma decisão explícita de quem
       // atendeu, e conversa encerrada continuar com bolinha de pendência era
       // parte do que inflava a contagem. Se o cliente escrever depois, a
@@ -102,6 +92,18 @@ export const useWhatsAppActions = () => {
         .update({ status: 'closed', unread_count: 0 })
         .eq('id', conversationId);
       if (error) throw error;
+
+      // O resumo com IA leva vários segundos: roda depois do encerramento,
+      // sem segurar a tela. Falha no resumo não desfaz o encerramento.
+      if (generateSummary) {
+        supabase.functions
+          .invoke('generate-conversation-summary', { body: { conversationId } })
+          .then(({ error: summaryError }) => {
+            if (summaryError) console.error('Erro ao gerar resumo:', summaryError);
+            queryClient.invalidateQueries({ queryKey: ['whatsapp', 'conversations'] });
+          })
+          .catch((e) => console.error('Erro ao gerar resumo:', e));
+      }
     },
     onSuccess: () => {
       toast.success('Conversa encerrada com sucesso');
