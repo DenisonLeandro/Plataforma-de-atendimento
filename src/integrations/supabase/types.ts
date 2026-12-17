@@ -23,11 +23,12 @@ export type Database = {
           company_id: string | null
           created_at: string | null
           id: string
-          metadata: Json
+          metadata: NonNullable<Json>
           target_id: string | null
           target_label: string | null
           target_type: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_name?: string | null
@@ -36,7 +37,7 @@ export type Database = {
           company_id?: string | null
           created_at?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           target_id?: string | null
           target_label?: string | null
           target_type?: string | null
@@ -49,7 +50,7 @@ export type Database = {
           company_id?: string | null
           created_at?: string | null
           id?: string
-          metadata?: Json
+          metadata?: NonNullable<Json>
           target_id?: string | null
           target_label?: string | null
           target_type?: string | null
@@ -73,6 +74,7 @@ export type Database = {
           instance_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string
@@ -134,6 +136,7 @@ export type Database = {
           model: string
           output_tokens: number | null
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           conversation_id?: string | null
@@ -198,6 +201,7 @@ export type Database = {
           rule_type: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string | null
@@ -264,6 +268,7 @@ export type Database = {
           unread_count: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           company_id?: string | null
@@ -321,6 +326,7 @@ export type Database = {
           timestamp: string | null
           transcription_status: string | null
         }
+        ComputedFields: never
         Insert: {
           audio_transcription?: string | null
           company_id?: string | null
@@ -376,6 +382,7 @@ export type Database = {
           id: string | null
           unread_count: number | null
         }
+        ComputedFields: never
         Insert: {
           id?: string | null
           unread_count?: number | null
@@ -399,6 +406,7 @@ export type Database = {
           sentiment: Database["public"]["Enums"]["sentiment_type"] | null
           summary: string | null
         }
+        ComputedFields: never
         Insert: {
           confidence_score?: number | null
           contact_id?: string | null
@@ -433,6 +441,7 @@ export type Database = {
           name: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string | null
@@ -460,6 +469,7 @@ export type Database = {
           id: string
           reason: string | null
         }
+        ComputedFields: never
         Insert: {
           assigned_by?: string | null
           assigned_from?: string | null
@@ -527,6 +537,7 @@ export type Database = {
           label: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           amount_brl?: number
@@ -559,6 +570,7 @@ export type Database = {
           status: string | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           company_id?: string | null
@@ -604,6 +616,7 @@ export type Database = {
           updated_at: string | null
           value: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string | null
@@ -637,6 +650,7 @@ export type Database = {
           created_by: string | null
           super_admin_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           created_at?: string
@@ -666,6 +680,7 @@ export type Database = {
           registration_enabled: boolean
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -688,6 +703,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string | null
@@ -726,6 +742,7 @@ export type Database = {
           profile_picture_url: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string
@@ -779,6 +796,7 @@ export type Database = {
           is_pinned: boolean | null
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           content: string
           conversation_id: string
@@ -820,6 +838,7 @@ export type Database = {
           sentiment_at_time: string | null
           summary: string
         }
+        ComputedFields: never
         Insert: {
           action_items?: Json | null
           conversation_id: string
@@ -870,6 +889,7 @@ export type Database = {
           unread_count: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           assigned_to?: string | null
           company_id?: string | null
@@ -940,6 +960,7 @@ export type Database = {
           instance_id: string
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           api_key: string
           api_url: string
@@ -980,6 +1001,7 @@ export type Database = {
           status: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           created_at?: string
@@ -1031,6 +1053,7 @@ export type Database = {
           updated_at: string | null
           usage_count: number | null
         }
+        ComputedFields: never
         Insert: {
           category?: string | null
           company_id?: string | null
@@ -1086,6 +1109,7 @@ export type Database = {
           message_id: string
           previous_content: string
         }
+        ComputedFields: never
         Insert: {
           company_id?: string | null
           conversation_id: string
@@ -1139,6 +1163,7 @@ export type Database = {
           timestamp: string
           transcription_status: string | null
         }
+        ComputedFields: never
         Insert: {
           audio_transcription?: string | null
           company_id?: string | null
@@ -1215,6 +1240,7 @@ export type Database = {
           reactor_jid: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           conversation_id: string
           created_at?: string | null
@@ -1258,6 +1284,7 @@ export type Database = {
           sentiment: Database["public"]["Enums"]["sentiment_type"]
           summary: string | null
         }
+        ComputedFields: never
         Insert: {
           confidence_score?: number | null
           contact_id: string
@@ -1310,6 +1337,7 @@ export type Database = {
           sentiment: Database["public"]["Enums"]["sentiment_type"]
           summary: string | null
         }
+        ComputedFields: never
         Insert: {
           confidence_score?: number | null
           contact_id: string
@@ -1351,7 +1379,7 @@ export type Database = {
         Row: {
           chats_synced: number
           contacts_synced: number
-          cursor: Json
+          cursor: NonNullable<Json>
           error_message: string | null
           finished_at: string | null
           id: string
@@ -1362,10 +1390,11 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           chats_synced?: number
           contacts_synced?: number
-          cursor?: Json
+          cursor?: NonNullable<Json>
           error_message?: string | null
           finished_at?: string | null
           id?: string
@@ -1379,7 +1408,7 @@ export type Database = {
         Update: {
           chats_synced?: number
           contacts_synced?: number
-          cursor?: Json
+          cursor?: NonNullable<Json>
           error_message?: string | null
           finished_at?: string | null
           id?: string
@@ -1412,6 +1441,7 @@ export type Database = {
           primary_topic: string | null
           topics: string[]
         }
+        ComputedFields: never
         Insert: {
           ai_confidence?: number | null
           ai_reasoning?: string | null
@@ -1449,11 +1479,12 @@ export type Database = {
           locked_at: string | null
           message_id: string | null
           next_retry_at: string | null
-          payload: Json
+          payload: NonNullable<Json>
           processed_at: string | null
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           created_at?: string
@@ -1466,7 +1497,7 @@ export type Database = {
           locked_at?: string | null
           message_id?: string | null
           next_retry_at?: string | null
-          payload: Json
+          payload: NonNullable<Json>
           processed_at?: string | null
           status?: string
           updated_at?: string
@@ -1483,7 +1514,7 @@ export type Database = {
           locked_at?: string | null
           message_id?: string | null
           next_retry_at?: string | null
-          payload?: Json
+          payload?: NonNullable<Json>
           processed_at?: string | null
           status?: string
           updated_at?: string
@@ -1535,7 +1566,10 @@ export type Database = {
         Args: { _conversation_id: string; _user_id: string }
         Returns: boolean
       }
-      generate_company_code: { Args: never; Returns: string }
+      generate_company_code: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_activity_logs: {
         Args: {
           _actions?: string[]
@@ -1619,7 +1653,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      is_first_user: { Args: never; Returns: boolean }
+      is_first_user: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_super_admin: { Args: { _user_id?: string }; Returns: boolean }
       log_activity: {
         Args: {
@@ -1632,7 +1666,7 @@ export type Database = {
         }
         Returns: undefined
       }
-      show_limit: { Args: never; Returns: number }
+      show_limit: { Args: Record<PropertyKey, never>; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
       super_admin_can_write_company: {
         Args: { _company_id: string; _uid: string }
